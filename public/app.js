@@ -1,3 +1,5 @@
+import { renderMessageContent } from "/format.js";
+
 const form = document.querySelector("#chat-form");
 const input = document.querySelector("#message-input");
 const conversation = document.querySelector("#conversation");
@@ -15,16 +17,25 @@ function addMessage(role, content, handoff = false) {
   label.className = "message-label";
   label.textContent = role === "user" ? "You" : "Concierge";
 
-  const paragraph = document.createElement("p");
-  paragraph.textContent = content;
-  article.append(label, paragraph);
+  article.append(label);
 
-  if (handoff) {
+  let linkCount = 0;
+  if (role === "user") {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = content;
+    article.append(paragraph);
+  } else {
+    // Assistant replies may contain lists, bold text and links.
+    linkCount = renderMessageContent(document, article, content).links;
+  }
+
+  // Only add the generic support link when the reply doesn't already link somewhere.
+  if (handoff && linkCount === 0) {
     const link = document.createElement("a");
     link.className = "handoff-link";
     link.href = "https://codeyourfuture.io/";
     link.target = "_blank";
-    link.rel = "noreferrer";
+    link.rel = "noopener noreferrer";
     link.textContent = "Contact CodeYourFuture";
     article.append(link);
   }
@@ -111,7 +122,7 @@ async function sendMessage(message) {
       "assistant",
       error instanceof Error && error.message !== "Failed to fetch"
         ? error.message
-        : "I can't connect to the concierge right now. Please visit the CodeYourFuture website or Signposts for support.",
+        : "I can't connect to the concierge right now. Please visit the [CodeYourFuture website](https://codeyourfuture.io/) or [Signposts](https://signposts.codeyourfuture.io/) for support.",
       error instanceof Error && error.message === "Failed to fetch",
     );
   } finally {
