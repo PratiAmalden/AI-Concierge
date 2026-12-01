@@ -3,7 +3,7 @@ import type { ConciergeReply } from "../types/concierge.js";
 export const CONFIDENCE_THRESHOLD = 0.78;
 
 export const HUMAN_HANDOFF_REPLY =
-	"I want to make sure you get accurate, personal guidance. A CYF staff member or volunteer can help with this question. Please use the contact options on https://codeyourfuture.io/ or visit Signposts for support.";
+	"I want to make sure you get accurate, personal guidance. A CYF staff member or volunteer can help with this question. Please use the contact options on the [CodeYourFuture website](https://codeyourfuture.io/) or visit [Signposts](https://signposts.codeyourfuture.io/) for support.";
 
 /** The model fields used to decide whether an answer can be shown directly. */
 export interface ModelAssessment {
