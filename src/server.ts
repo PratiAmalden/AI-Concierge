@@ -12,6 +12,7 @@ import type {
 } from "./types/concierge.js";
 import { ConciergeService, sanitizeHistory, unavailableReply } from "./services/concierge.js";
 import { getConversationalReply } from "./services/concierge.matchers.js";
+import { LiveWebsiteContext } from "./services/liveWebsite.js";
 import { extractApprovedEmails, redactPii } from "./utils/piiScanner.js";
 
 const requestSchema = z.object({
@@ -33,6 +34,7 @@ const staticFiles: Readonly<Record<string, string>> = {
   "/": "index.html",
   "/styles.css": "styles.css",
   "/app.js": "app.js",
+  "/format.js": "format.js",
 };
 
 const mimeTypes: Readonly<Record<string, string>> = {
@@ -163,6 +165,11 @@ const [traineeFaq, volunteerFaq] = await Promise.all([
   readFile(join(projectRoot, "Volunteer FAQ.md"), "utf8"),
 ]);
 const approvedFaqEmails = extractApprovedEmails(`${traineeFaq}\n${volunteerFaq}`);
+// Optional comma-separated override, e.g. to add regional pages. Only codeyourfuture.io is ever fetched.
+const configuredUrls = process.env["LIVE_WEBSITE_URLS"]?.split(",").map((url) => url.trim()).filter(Boolean);
+const liveWebsiteOptions = configuredUrls === undefined || configuredUrls.length === 0
+  ? {}
+  : { urls: configuredUrls };
 const service = geminiClient === undefined
   ? undefined
   : new ConciergeService(
@@ -170,6 +177,7 @@ const service = geminiClient === undefined
     traineeFaq,
     volunteerFaq,
     process.env["GEMINI_MODEL"] ?? "gemini-3.8-flash",
+    new LiveWebsiteContext(liveWebsiteOptions),
   );
 
 if (service === undefined) {
