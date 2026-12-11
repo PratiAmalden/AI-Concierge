@@ -10,7 +10,8 @@
     "start": "node dist/server.js",
     "test": "tsx --test src/test/*.ts src/test/*.mjs",
     "evaluate:faq": "tsx src/evaluation/evaluateFaq.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@google/genai": "^2.30.0",

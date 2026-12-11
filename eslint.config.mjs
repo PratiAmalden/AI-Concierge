@@ -23,4 +23,11 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ["public/**/*.js"],
+    languageOptions: {
+      sourceType: "module",
+      globals: { ...globals.browser },
+    },
+  },
 );
